@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Comparativa Contadoras de Billetes</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f4f8; color: #1a202c; padding: 24px; }
+  h1 { text-align: center; font-size: 1.6rem; color: #1a365d; margin-bottom: 6px; }
+  .subtitle { text-align: center; color: #718096; font-size: 0.9rem; margin-bottom: 28px; }
+
+  .filter-bar { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-bottom: 24px; }
+  .filter-btn { padding: 7px 16px; border: 2px solid #3182ce; border-radius: 20px; background: white; color: #3182ce; cursor: pointer; font-size: 0.82rem; font-weight: 600; transition: all 0.2s; }
+  .filter-btn.active, .filter-btn:hover { background: #3182ce; color: white; }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
+
+  .card { background: white; border-radius: 16px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); overflow: hidden; border: 2px solid transparent; transition: all 0.2s; }
+  .card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,0.13); }
+  .card.top { border-color: #f6ad55; }
+  .card.pro { border-color: #68d391; }
+  .card.budget { border-color: #76e4f7; }
+  .card.spanish { border-color: #fc8181; }
+
+  .card-header { padding: 16px 18px 12px; display: flex; align-items: flex-start; justify-content: space-between; }
+  .brand { font-size: 0.72rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #718096; }
+  .model { font-size: 1.15rem; font-weight: 800; color: #1a202c; margin-top: 2px; }
+  .badge { font-size: 0.68rem; font-weight: 700; padding: 3px 9px; border-radius: 12px; white-space: nowrap; margin-top: 4px; }
+  .badge.top { background: #fef3c7; color: #92400e; }
+  .badge.pro { background: #f0fff4; color: #276749; }
+  .badge.budget { background: #ebf8ff; color: #2c5282; }
+  .badge.spanish { background: #fff5f5; color: #9b2c2c; }
+
+  .price-bar { background: linear-gradient(90deg, #2b6cb0, #3182ce); color: white; padding: 10px 18px; display: flex; align-items: center; justify-content: space-between; }
+  .price { font-size: 1.5rem; font-weight: 900; }
+  .price-label { font-size: 0.75rem; opacity: 0.85; }
+
+  .specs { padding: 14px 18px; }
+  .spec-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid #f0f4f8; font-size: 0.84rem; }
+  .spec-row:last-child { border-bottom: none; }
+  .spec-label { color: #718096; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+  .spec-label .icon { font-size: 0.9rem; }
+  .spec-val { font-weight: 700; color: #2d3748; text-align: right; max-width: 55%; }
+
+  .stars { color: #ed8936; font-size: 0.85rem; }
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 0.75rem; font-weight: 700; }
+  .pill.green { background: #c6f6d5; color: #276749; }
+  .pill.yellow { background: #fefcbf; color: #744210; }
+  .pill.red { background: #fed7d7; color: #9b2c2c; }
+  .pill.blue { background: #bee3f8; color: #2c5282; }
+  .pill.gray { background: #e2e8f0; color: #4a5568; }
+
+  .sensors { display: flex; flex-wrap: wrap; gap: 4px; }
+  .sensor { font-size: 0.7rem; font-weight: 700; padding: 2px 7px; border-radius: 8px; background: #ebf8ff; color: #2b6cb0; border: 1px solid #bee3f8; }
+  .sensor.highlight { background: #2b6cb0; color: white; border-color: #2b6cb0; }
+
+  .verdict { margin: 0 18px 16px; padding: 10px 12px; border-radius: 10px; font-size: 0.8rem; line-height: 1.4; font-style: italic; }
+  .verdict.top { background: #fef3c7; color: #7b341e; border-left: 3px solid #f6ad55; }
+  .verdict.pro { background: #f0fff4; color: #22543d; border-left: 3px solid #48bb78; }
+  .verdict.budget { background: #ebf8ff; color: #2c5282; border-left: 3px solid #63b3ed; }
+  .verdict.spanish { background: #fff5f5; color: #742a2a; border-left: 3px solid #fc8181; }
+
+  .score-bar { margin: 0 18px 16px; }
+  .score-label { font-size: 0.75rem; font-weight: 600; color: #718096; margin-bottom: 5px; display: flex; justify-content: space-between; }
+  .bar-bg { background: #e2e8f0; border-radius: 6px; height: 8px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 6px; }
+
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; margin-bottom: 20px; font-size: 0.78rem; }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .legend-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid; }
+
+  .note { text-align: center; color: #a0aec0; font-size: 0.75rem; margin-top: 24px; padding: 12px; background: white; border-radius: 10px; }
+</style>
+</head>
+<body>
+
+<h1>🏦 Comparativa de Contadoras de Billetes 2025</h1>
+<p class="subtitle">Las mejores máquinas para contar y detectar billetes falsos — con todo el detalle</p>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="border-color:#f6ad55;background:#fef3c7"></div> Recomendada top</div>
+  <div class="legend-item"><div class="legend-dot" style="border-color:#68d391;background:#f0fff4"></div> Alta gama profesional</div>
+  <div class="legend-item"><div class="legend-dot" style="border-color:#76e4f7;background:#ebf8ff"></div> Mejor precio/calidad</div>
+  <div class="legend-item"><div class="legend-dot" style="border-color:#fc8181;background:#fff5f5"></div> Marca española</div>
+</div>
+
+<div class="filter-bar">
+  <button class="filter-btn active" onclick="filterCards('all', this)">Todas</button>
+  <button class="filter-btn" onclick="filterCards('bce', this)">✅ Test BCE</button>
+  <button class="filter-btn" onclick="filterCards('mixed', this)">🔀 Billetes mezclados</button>
+  <button class="filter-btn" onclick="filterCards('under300', this)">💶 Menos de 300€</button>
+</div>
+
+<div class="cards" id="cards">
+
+  <!-- SAFESCAN 2465-S -->
+  <div class="card top" data-bce="yes" data-mixed="yes" data-price="249">
+    <div class="card-header">
+      <div>
+        <div class="brand">Safescan</div>
+        <div class="model">2465-S</div>
+      </div>
+      <span class="badge top">⭐ Recomendada</span>
+    </div>
+    <div class="price-bar">
+      <div>
+        <div class="price-label">Precio aprox.</div>
+        <div class="price">~249 €</div>
+      </div>
+      <div style="text-align:right;font-size:0.78rem;opacity:0.9">Amazon.es / PCComponentes</div>
+    </div>
+    <div class="specs">
+      <div class="spec-row"><span class="spec-label"><span class="icon">⚡</span> Velocidad</span><span class="spec-val">1.000 bill/min</span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">📥</span> Capacidad tolva</span><span class="spec-val">300 billetes</span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">🔀</span> Billetes mezclados</span><span class="spec-val"><span class="pill green">SÍ (EUR)</span></span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">🌍</span> Divisas</span><span class="spec-val">EUR, GBP, USD, CHF, PLN, SEK, NOK</span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">🔍</span> Sensores falsos</span>
+        <span class="spec-val"><div class="sensors"><span class="sensor highlight">UV</span><span class="sensor highlight">MG</span><span class="sensor highlight">IR</span><span class="sensor highlight">MT</span><span class="sensor">CD</span><span class="sensor">SD</span><span class="sensor">TD</span></div></span>
+      </div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">✅</span> Test BCE (ecb.int)</span><span class="spec-val"><span class="pill green">100% SUPERADO</span></span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">🚫</span> Riesgo de atasco</span><span class="spec-val"><span class="pill green">MUY BAJO</span></span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">🖥️</span> Pantalla</span><span class="spec-val">LCD + pantalla cliente</span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">🔔</span> Alarma billete falso</span><span class="spec-val"><span class="pill green">Visual + sonora</span></span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">🖨️</span> Impresora opcional</span><span class="spec-val"><span class="pill yellow">Sí (TP-230)</span></span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">🔄</span> Act. divisas</span><span class="spec-val"><span class="pill green">GRATUITAS (USB)</span></span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">🛡️</span> Garantía</span><span class="spec-val">2 años</span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">⭐</span> Valoración usuarios</span><span class="spec-val"><span class="stars">★★★★★</span> 4.6/5</span></div>
+    </div>
+    <div class="score-bar">
+      <div class="score-label"><span>Fiabilidad global</span><span>95/100</span></div>
+      <div class="bar-bg"><div class="bar-fill" style="width:95%;background:linear-gradient(90deg,#48bb78,#38a169)"></div></div>
+    </div>
+    <div class="verdict top">💬 La más equilibrada. Probada por bancos centrales, muy poca gente reporta atascos. La número 1 para comercios que manejan 10k–50k€.</div>
+  </div>
+
+  <!-- SAFESCAN 2665-S -->
+  <div class="card pro" data-bce="yes" data-mixed="yes" data-price="430">
+    <div class="card-header">
+      <div>
+        <div class="brand">Safescan</div>
+        <div class="model">2665-S</div>
+      </div>
+      <span class="badge pro">🏆 Alta gama</span>
+    </div>
+    <div class="price-bar" style="background:linear-gradient(90deg,#276749,#38a169)">
+      <div>
+        <div class="price-label">Precio aprox.</div>
+        <div class="price">~430 €</div>
+      </div>
+      <div style="text-align:right;font-size:0.78rem;opacity:0.9">Amazon.es / Safescan.com</div>
+    </div>
+    <div class="specs">
+      <div class="spec-row"><span class="spec-label"><span class="icon">⚡</span> Velocidad</span><span class="spec-val">800 / 1.200 / 1.500 bill/min</span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">📥</span> Capacidad tolva</span><span class="spec-val">500 billetes</span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">🔀</span> Billetes mezclados</span><span class="spec-val"><span class="pill green">SÍ (EUR, CHF, PLN, SEK…)</span></span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">🌍</span> Divisas</span><span class="spec-val">EUR, GBP, USD, CHF, PLN, SEK, NOK, DKK, CZK, HUF</span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">🔍</span> Sensores falsos</span>
+        <span class="spec-val"><div class="sensors"><span class="sensor highlight">UV</span><span class="sensor highlight">MG</span><span class="sensor highlight">IR</span><span class="sensor highlight">MT</span><span class="sensor">CD</span><span class="sensor">SD</span><span class="sensor">TD</span></div></span>
+      </div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">✅</span> Test BCE (ecb.int)</span><span class="spec-val"><span class="pill green">100% SUPERADO</span></span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">🚫</span> Riesgo de atasco</span><span class="spec-val"><span class="pill green">MÍNIMO</span></span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">🔄</span> Alimentación continua</span><span class="spec-val"><span class="pill green">SÍ (tolva frontal)</span></span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">🖥️</span> Pantalla</span><span class="spec-val">LCD grande + ext. cliente</span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">🔔</span> Alarma billete falso</span><span class="spec-val"><span class="pill green">Visual + sonora</span></span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">🖨️</span> Impresora opcional</span><span class="spec-val"><span class="pill yellow">Sí (TP-230)</span></span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">💻</span> Software MCS</span><span class="spec-val"><span class="pill green">Incluido</span></span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">🔄</span> Act. divisas</span><span class="spec-val"><span class="pill green">GRATUITAS (USB)</span></span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">🛡️</span> Garantía</span><span class="spec-val">2 años</span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">⭐</span> Valoración usuarios</span><span class="spec-val"><span class="stars">★★★★★</span> 4.7/5</span></div>
+    </div>
+    <div class="score-bar">
+      <div class="score-label"><span>Fiabilidad global</span><span>98/100</span></div>
+      <div class="bar-bg"><div class="bar-fill" style="width:98%;background:linear-gradient(90deg,#38a169,#276749)"></div></div>
+    </div>
+    <div class="verdict pro">💬 La más rápida y fiable de la gama media. Tolva para 500 billetes con alimentación continua: ideal para grandes volúmenes. Rarísimos atascos. La mejor si el presupuesto llega.</div>
+  </div>
+
+  <!-- DETECTALIA V20 -->
+  <div class="card spanish" data-bce="yes" data-mixed="yes" data-price="389">
+    <div class="card-header">
+      <div>
+        <div class="brand">Detectalia 🇪🇸 Española</div>
+        <div class="model">V20</div>
+      </div>
+      <span class="badge spanish">🇪🇸 Marca española</span>
+    </div>
+    <div class="price-bar" style="background:linear-gradient(90deg,#9b2c2c,#e53e3e)">
+      <div>
+        <div class="price-label">Precio aprox.</div>
+        <div class="price">~380–400 €</div>
+      </div>
+      <div style="text-align:right;font-size:0.78rem;opacity:0.9">Amazon.es / detectalia.com</div>
+    </div>
+    <div class="specs">
+      <div class="spec-row"><span class="spec-label"><span class="icon">⚡</span> Velocidad</span><span class="spec-val">1.200 bill/min (ajustable)</span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">📥</span> Capacidad tolva</span><span class="spec-val">200 billetes</span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">🔀</span> Billetes mezclados</span><span class="spec-val"><span class="pill green">SÍ (multidivisa)</span></span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">🌍</span> Divisas</span><span class="spec-val">EUR, GBP, CHF, USD, SEK, PLN, TRY, DKK</span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">🔍</span> Sensores falsos</span>
+        <span class="spec-val"><div class="sensors"><span class="sensor highlight">UV</span><span class="sensor highlight">MG</span><span class="sensor highlight">IR</span><span class="sensor highlight">MT</span><span class="sensor highlight">CIS</span></div></span>
+      </div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">✅</span> Test BCE (ecb.int)</span><span class="spec-val"><span class="pill green">SÍ (serie V)</span></span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">🔢</span> Lectura nº serie</span><span class="spec-val"><span class="pill green">SÍ</span></span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">🚫</span> Riesgo de atasco</span><span class="spec-val"><span class="pill green">BAJO</span></span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">🖥️</span> Pantalla</span><span class="spec-val">Táctil TFT 4,5" + ext.</span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">🔔</span> Alarma billete falso</span><span class="spec-val"><span class="pill green">Visual + sonora</span></span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">🖨️</span> Impresora opcional</span><span class="spec-val"><span class="pill yellow">Sí (compatible)</span></span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">🔄</span> Act. divisas</span><span class="spec-val"><span class="pill green">USB</span></span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">🛡️</span> Garantía</span><span class="spec-val">4 años</span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">🤝</span> Soporte</span><span class="spec-val">Español, en España</span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">⭐</span> Valoración usuarios</span><span class="spec-val"><span class="stars">★★★★★</span> 4.8/5</span></div>
+    </div>
+    <div class="score-bar">
+      <div class="score-label"><span>Fiabilidad global</span><span>96/100</span></div>
+      <div class="bar-bg"><div class="bar-fill" style="width:96%;background:linear-gradient(90deg,#e53e3e,#9b2c2c)"></div></div>
+    </div>
+    <div class="verdict spanish">💬 Marca española con colaboración directa con el Banco de España y el BCE. Pantalla táctil, lee números de serie, garantía de 4 años. Gran alternativa a Safescan con soporte local.</div>
+  </div>
+
+  <!-- MUNBYN IMC22 -->
+  <div class="card budget" data-bce="no" data-mixed="yes" data-price="330">
+    <div class="card-header">
+      <div>
+        <div class="brand">MUNBYN</div>
+        <div class="model">IMC22</div>
+      </div>
+      <span class="badge budget">💶 Mejor precio/calidad</span>
+    </div>
+    <div class="price-bar" style="background:linear-gradient(90deg,#2c5282,#4299e1)">
+      <div>
+        <div class="price-label">Precio aprox.</div>
+        <div class="price">~290–330 €</div>
+      </div>
+      <div style="text-align:right;font-size:0.78rem;opacity:0.9">Amazon.es</div>
+    </div>
+    <div class="specs">
+      <div class="spec-row"><span class="spec-label"><span class="icon">⚡</span> Velocidad</span><span class="spec-val">>1.000 bill/min</span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">📥</span> Capacidad tolva</span><span class="spec-val">~300 billetes</span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">🔀</span> Billetes mezclados</span><span class="spec-val"><span class="pill green">SÍ (+120 divisas)</span></span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">🌍</span> Divisas</span><span class="spec-val">+120 divisas (actualizable)</span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">🔍</span> Sensores falsos</span>
+        <span class="spec-val"><div class="sensors"><span class="sensor highlight">CIS</span><span class="sensor highlight">UV</span><span class="sensor highlight">MG</span><span class="sensor highlight">IR</span><span class="sensor highlight">MT</span></div></span>
+      </div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">🔒</span> Capas de detección</span><span class="spec-val"><span class="pill blue">11 capas de seguridad</span></span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">✅</span> Test BCE (ecb.int)</span><span class="spec-val"><span class="pill gray">No publicado</span></span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">🚫</span> Riesgo de atasco</span><span class="spec-val"><span class="pill yellow">BAJO-MEDIO</span></span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">🖥️</span> Pantalla</span><span class="spec-val">Doble (TFT 3,5" + ext.)</span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">🔔</span> Alarma billete falso</span><span class="spec-val"><span class="pill green">Visual + sonora</span></span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">🖨️</span> Impresora opcional</span><span class="spec-val"><span class="pill yellow">Sí (MUNBYN)</span></span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">🔄</span> Act. divisas</span><span class="spec-val"><span class="pill green">Gratuitas</span></span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">📞</span> Soporte</span><span class="spec-val">Email, WhatsApp, tel., remoto</span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">🛡️</span> Garantía</span><span class="spec-val">2 años</span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">⭐</span> Valoración usuarios</span><span class="spec-val"><span class="stars">★★★★☆</span> 4.3/5</span></div>
+    </div>
+    <div class="score-bar">
+      <div class="score-label"><span>Fiabilidad global</span><span>82/100</span></div>
+      <div class="bar-bg"><div class="bar-fill" style="width:82%;background:linear-gradient(90deg,#4299e1,#2c5282)"></div></div>
+    </div>
+    <div class="verdict budget">💬 Muy buena relación calidad-precio. Sin test BCE publicado, pero con 11 capas de detección. Soporte técnico completo. Algún usuario reporta atascos ocasionales con billetes muy usados.</div>
+  </div>
+
+  <!-- MUNBYN IMC51 -->
+  <div class="card budget" data-bce="no" data-mixed="no" data-price="180">
+    <div class="card-header">
+      <div>
+        <div class="brand">MUNBYN</div>
+        <div class="model">IMC51</div>
+      </div>
+      <span class="badge budget">💶 Económica solo EUR</span>
+    </div>
+    <div class="price-bar" style="background:linear-gradient(90deg,#2c5282,#4299e1)">
+      <div>
+        <div class="price-label">Precio aprox.</div>
+        <div class="price">~170–190 €</div>
+      </div>
+      <div style="text-align:right;font-size:0.78rem;opacity:0.9">Amazon.es</div>
+    </div>
+    <div class="specs">
+      <div class="spec-row"><span class="spec-label"><span class="icon">⚡</span> Velocidad</span><span class="spec-val">1.100 bill/min</span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">📥</span> Capacidad tolva</span><span class="spec-val">~300 billetes</span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">🔀</span> Billetes mezclados</span><span class="spec-val"><span class="pill red">NO (solo clasific.)</span></span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">🌍</span> Divisas</span><span class="spec-val">Solo EUR</span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">🔍</span> Sensores falsos</span>
+        <span class="spec-val"><div class="sensors"><span class="sensor highlight">UV</span><span class="sensor highlight">MG</span><span class="sensor highlight">IR</span><span class="sensor highlight">MT</span></div></span>
+      </div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">✅</span> Test BCE (ecb.int)</span><span class="spec-val"><span class="pill gray">No publicado</span></span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">🚫</span> Riesgo de atasco</span><span class="spec-val"><span class="pill yellow">BAJO-MEDIO</span></span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">🖥️</span> Pantalla</span><span class="spec-val">LCD</span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">🔔</span> Alarma billete falso</span><span class="spec-val"><span class="pill green">Visual + sonora</span></span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">🛡️</span> Garantía</span><span class="spec-val">2 años</span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">⭐</span> Valoración usuarios</span><span class="spec-val"><span class="stars">★★★★☆</span> 4.4/5</span></div>
+    </div>
+    <div class="score-bar">
+      <div class="score-label"><span>Fiabilidad global</span><span>74/100</span></div>
+      <div class="bar-bg"><div class="bar-fill" style="width:74%;background:linear-gradient(90deg,#4299e1,#2c5282)"></div></div>
+    </div>
+    <div class="verdict budget">💬 Buena opción si solo manejas euros y los clasificas antes de pasar. No sirve para billetes mezclados. Útil para uso básico con presupuesto ajustado.</div>
+  </div>
+
+  <!-- VEVOR -->
+  <div class="card budget" data-bce="no" data-mixed="no" data-price="80">
+    <div class="card-header">
+      <div>
+        <div class="brand">VEVOR</div>
+        <div class="model">Contador Billetes</div>
+      </div>
+      <span class="badge budget">💸 Muy económica</span>
+    </div>
+    <div class="price-bar" style="background:linear-gradient(90deg,#744210,#ed8936)">
+      <div>
+        <div class="price-label">Precio aprox.</div>
+        <div class="price">~75–95 €</div>
+      </div>
+      <div style="text-align:right;font-size:0.78rem;opacity:0.9">Amazon.es / vevor.es</div>
+    </div>
+    <div class="specs">
+      <div class="spec-row"><span class="spec-label"><span class="icon">⚡</span> Velocidad</span><span class="spec-val">~1.000 bill/min</span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">📥</span> Capacidad tolva</span><span class="spec-val">~200 billetes</span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">🔀</span> Billetes mezclados</span><span class="spec-val"><span class="pill red">NO</span></span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">🌍</span> Divisas</span><span class="spec-val">USD, EUR (básico)</span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">🔍</span> Sensores falsos</span>
+        <span class="spec-val"><div class="sensors"><span class="sensor highlight">UV</span><span class="sensor highlight">MG</span><span class="sensor highlight">IR</span><span class="sensor highlight">DD</span></div></span>
+      </div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">✅</span> Test BCE (ecb.int)</span><span class="spec-val"><span class="pill red">NO</span></span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">🚫</span> Riesgo de atasco</span><span class="spec-val"><span class="pill yellow">MEDIO</span></span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">🖥️</span> Pantalla</span><span class="spec-val">LCD + LED ext.</span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">🔔</span> Alarma billete falso</span><span class="spec-val"><span class="pill green">Pantalla roja + pitido</span></span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">🛡️</span> Garantía</span><span class="spec-val">1 año</span></div>
+      <div class="spec-row"><span class="spec-label"><span class="icon">⭐</span> Valoración usuarios</span><span class="spec-val"><span class="stars">★★★★☆</span> 4.1/5</span></div>
+    </div>
+    <div class="score-bar">
+      <div class="score-label"><span>Fiabilidad global</span><span>62/100</span></div>
+      <div class="bar-bg"><div class="bar-fill" style="width:62%;background:linear-gradient(90deg,#ed8936,#dd6b20)"></div></div>
+    </div>
+    <div class="verdict budget">💬 Opción barata para uso muy ocasional. No recomendada si vas a manejar cantidades grandes como 20k€ con frecuencia. Sin test BCE y más atascos que los modelos premium.</div>
+  </div>
+
+</div>
+
+<div class="note">
+  ⚠️ Precios aproximados a mayo 2025. Pueden variar según el vendedor. El "Test BCE" indica que el modelo ha superado las pruebas oficiales publicadas en ecb.int. Para uso profesional intensivo se recomiendan Safescan 2465-S, 2665-S o Detectalia V20.
+</div>
+
+<script>
+function filterCards(type, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const cards = document.querySelectorAll('.card');
+  cards.forEach(card => {
+    if (type === 'all') { card.style.display = ''; return; }
+    if (type === 'bce' && card.dataset.bce === 'yes') { card.style.display = ''; return; }
+    if (type === 'mixed' && card.dataset.mixed === 'yes') { card.style.display = ''; return; }
+    if (type === 'under300' && parseInt(card.dataset.price) < 300) { card.style.display = ''; return; }
+    card.style.display = 'none';
+  });
+}
+</script>
+</body>
+</html>
